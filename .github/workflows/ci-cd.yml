@@ -37,7 +37,7 @@ jobs:
 
       - name: Verify CHANGELOG.md is updated for package.json version
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && (startsWith(github.event.pull_request.head.ref, 'release/') || startsWith(github.event.pull_request.head.ref, 'hotfix/')) }}
-        run: node scripts/check-changelog-version.mjs
+        uses: winccoa-tools-pack/.github/.github/actions/check-changelog-version@main
 
   lint:
     needs: [changelog]

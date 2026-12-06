@@ -187,10 +187,9 @@ jobs:
           npm install --ignore-scripts
 
       - name: Generate CHANGELOG entry
-        shell: bash
-        run: |
-          set -euo pipefail
-          node scripts/generate-changelog.mjs --write
+        uses: winccoa-tools-pack/.github/.github/actions/generate-changelog@main
+        with:
+          write: 'true'
 
       - name: Commit and push changes
         shell: bash
