@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/repository.settings.yml"
       - ".github/rulesets/**"
+      - ".github/actions/event-policies/**"
       - ".github/workflows/apply-settings-and-rulesets.yml"
   workflow_dispatch:
     inputs:
@@ -53,6 +54,17 @@ jobs:
           python3 --version
           python3 -m pip install --upgrade pip
           python3 -m pip install pyyaml
+
+      - name: Download Actions event policy manager
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p __org_tools
+          gh api -H "Accept: application/vnd.github.raw+json" \
+            "repos/winccoa-tools-pack/.github/contents/.github/scripts/manage_actions_event_policies.py?ref=main" \
+            > __org_tools/manage_actions_event_policies.py
 
       - name: Prepare payloads from YAML
         id: prep
@@ -148,6 +160,15 @@ jobs:
 
           # Extra validation: rulesets endpoint also requires admin access.
           gh api -H "Accept: application/vnd.github+json" "repos/$OWNER/$NAME/rulesets" >/dev/null
+
+      - name: Manage Actions event policies
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN != '' && secrets.REPO_ADMIN_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          MODE: ${{ steps.mode.outputs.mode }}
+        run: |
+          python3 __org_tools/manage_actions_event_policies.py --repo-root . --repo "$REPO" --mode "$MODE"
 
 
       - name: Apply repository settings
