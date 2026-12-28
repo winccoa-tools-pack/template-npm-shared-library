@@ -75,7 +75,12 @@ Workflow: `.github/workflows/apply-settings-and-rulesets.yml`
 - Source of truth:
   - `.github/repository.settings.yml`
   - `.github/rulesets/*.yml`
+  - `.github/actions/event-policies/*.json` for scoped Actions event policies
 - Requires an admin-capable token (`REPO_ADMIN_TOKEN`) to apply settings/rulesets.
+
+Use the workflow's `dry-run` mode to validate and print event policies before
+applying them. The PR activity exception applies only to its workflow in public
+repositories; actor policies remain separate.
 
 Note: the provided rulesets require these status check contexts:
 
